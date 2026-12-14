@@ -1,5 +1,3 @@
-import { ref } from "vue"
-
 <template>
     <van-popup
         v-model:show="panel_shown"

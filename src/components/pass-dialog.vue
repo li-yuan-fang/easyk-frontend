@@ -1,8 +1,9 @@
 <template>
     <van-dialog
         v-model:show="props.modelValue"
+        @update:show="handleShownUpdate"
         @confirm="handleConfirm"
-        :close-on-popstate="false"
+        :close-on-popstate="allow_back()"
         :confirm-button-disabled="checkNickname()"
     >
         <van-field
@@ -37,6 +38,17 @@ const passkey = ref<string>('')
 
 const checkNickname = () : boolean => nickname.value.length == 0 || (nickname.value.match(empty_regex) != null)
 
+const allow_back = () : boolean => {
+    let cached = getCookie('name')
+    if (!cached || cached.length == 0) return false
+
+    return decodeURI(cached).match(empty_regex) == null
+}
+
+const handleShownUpdate = (value : boolean) => {
+    emit('update:modelValue', value)
+}
+
 const handleConfirm = () => {
     if (checkNickname()) {
         showToast({
@@ -48,12 +60,12 @@ const handleConfirm = () => {
             closeOnClickOverlay: true
         })
 
-        nextTick(() => emit('update:modelValue', true))
+        nextTick(() => handleShownUpdate(true))
     } else {
         setCookie('name', encodeURI(nickname.value), 7)
         setCookie('key', passkey.value, 7)
 
-        emit('update:modelValue', false)
+        handleShownUpdate(false)
         EasyKState.reload()
     }
 }
@@ -65,7 +77,7 @@ onMounted(() => {
     nickname.value = decodeURI(getCookie('name') || "")
     if (nickname.value.match(empty_regex)) {
         // 需要填写
-        emit('update:modelValue', true)
+        handleShownUpdate(true)
     } else {
         // 不需要填写
         EasyKState.reload()
