@@ -44,6 +44,7 @@ enum PanelAction {
     QRCode = 'qrcode',
 
     //公平模式
+    AllowRemoteFairness = 'allow_remote_fairness',
     Fairness = 'fairness'
 }
 

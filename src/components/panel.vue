@@ -322,7 +322,7 @@ const refreshPanel = (panel : any) => {
     panel_qrcode_valid.value = panel[PanelAction.QRCode] != undefined
     if (panel_qrcode_valid.value) panel_qrcode.value = panel[PanelAction.QRCode] ?? false
 
-    panel_fairness_valid.value = panel[PanelAction.Fairness] != undefined
+    panel_fairness_valid.value = panel[PanelAction.AllowRemoteFairness] ?? false
     if (panel_fairness_valid.value) panel_fairness.value = panel[PanelAction.Fairness] ?? false
 }
 
