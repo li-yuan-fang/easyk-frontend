@@ -1,6 +1,7 @@
 import axios, { AxiosError } from "axios"
 import type { BookList, BookListItem } from "./book_interfaces"
 import { type UploadQuiry, type UploadSession } from "./uploader"
+import type { ParsedVideo } from "./parsed_interfaces"
 
 const host : string = '/api'
 
@@ -23,6 +24,7 @@ export {
     updatePanel,
     PanelAction,
     setVolume,
+    parseBiliShare,
 }
 
 enum PanelAction {
@@ -256,5 +258,22 @@ const setVolume = (value : number) => {
             timeout: 5000
         }).then((resp) => resolve(resp.data.value))
         .catch(() => reject('无法连接到服务器'))
+    })
+}
+
+const parseBiliShare = (shared : string) => {
+    return new Promise<ParsedVideo>((resolve, reject) => {
+        axios.post(`${host}/bili`, {
+            shared
+        }, {
+            timeout: 5000
+        }).then((resp) => resolve(resp.data))
+        .catch((reason : AxiosError) => {
+            if (reason.status == 406) {
+                reject('无法解析分享链接')
+            } else {
+                reject('无法连接到服务器')
+            }
+        })
     })
 }
