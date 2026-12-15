@@ -9,7 +9,7 @@ export interface FormatOptions {
   /** 是否显示小时位。'auto' 表示超过 1 小时才显示。默认 'auto' */
   showHours?: boolean | 'auto';
   /** 是否显示毫秒。默认 false */
-  showMilliseconds?: boolean;
+  showMilliseconds?: boolean | 'auto';
   /** 毫秒分隔符，'.' 或 ','。默认 '.' */
   millisecondSeparator?: '.' | ',';
 }
@@ -44,13 +44,14 @@ export function formatDuration(
   const h = Math.floor(totalMinutes / 60);
 
   const shouldShowHours = showHours === true || (showHours === 'auto' && h > 0);
+  const shouldShowMilliseconds = showMilliseconds === true || (showMilliseconds === 'auto' && ms > 0);
 
   const parts: string[] = [];
   if (shouldShowHours) parts.push(pad(h));
   parts.push(pad(m), pad(s));
 
   let result = parts.join(':');
-  if (showMilliseconds) {
+  if (shouldShowMilliseconds) {
     result += `${millisecondSeparator}${pad(ms, 3)}`;
   }
 
@@ -58,16 +59,16 @@ export function formatDuration(
 }
 
 /**
- * SRT 字幕时间格式: HH:MM:SS,mmm
- * 例如 3661.5 -> "01:01:01,500"
+ * SRT 字幕时间格式: HH:MM:SS.mmm
+ * 例如 3661.5 -> "01:01:01.500"
  */
-export function formatSRTTime(seconds: number): string {
+export function formatVideoTime(seconds: number): string {
   // SRT 时间不支持负数，负值按 0 处理
   const safe = Math.max(0, seconds);
   return formatDuration(safe, {
-    showHours: true,
-    showMilliseconds: true,
-    millisecondSeparator: ',',
+    showHours: 'auto',
+    showMilliseconds: 'auto',
+    millisecondSeparator: '.',
   });
 }
 

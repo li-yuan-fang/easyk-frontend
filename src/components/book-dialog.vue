@@ -54,6 +54,28 @@
                 label="开始时间"
                 placeholder="秒数/HH:mm:ss(选填)"
             />
+            <van-field
+                class="book-dialog-field"
+                v-if="video_type == 1"
+                v-model="BV_shared"
+                type="textarea"
+                center
+                clearable
+                label="分享链接"
+                placeholder="粘贴链接一键解析"
+                :disabled="BV_parsing"
+            >
+                <template #button>
+                    <van-button
+                        size="small"
+                        type="primary"
+                        @click="handleBiliParse"
+                        :loading="BV_parsing"
+                    >
+                        解析
+                    </van-button>
+                </template>
+            </van-field>
 
             <!-- 上传视频 -->
             <van-uploader
@@ -105,9 +127,9 @@
 import { nextTick, onMounted, ref } from 'vue';
 import { showToast } from 'vant';
 import { renderPreview } from '../common/video_preview';
-import { book } from '../common/easyk_api';
+import { book, parseBiliShare } from '../common/easyk_api';
 import { uploadVideo } from '../common/uploader';
-import { decodeTime } from '@/common/time_format';
+import { decodeTime, formatVideoTime } from '@/common/time_format';
 
 const empty_regex = new RegExp(/^\s*$/)
 const num_regex = new RegExp(/^\d+$/)
@@ -148,6 +170,8 @@ const video_types = [
 
 const title = ref<string>('')
 
+const BV_shared = ref<string>('')
+const BV_parsing = ref<boolean>(false)
 const BV_code = ref<string>('')
 const BV_P = ref<string>('')
 const BV_time = ref<string>('')
@@ -175,6 +199,31 @@ const handleVideoRead = (uploaded : any) => {
     renderPreview(uploaded['objectUrl']).then((picture) => preview_snapshot.value = picture)
 }
 
+const handleBiliParse = () => {
+    if (!BV_shared.value || BV_shared.value.length == 0) return
+
+    BV_parsing.value = true
+    parseBiliShare(BV_shared.value).then((data) => {
+        if (data.title && data.title.length > 0) title.value = data.title
+
+        let params = data.params
+        if (!params) return
+
+        if (params.bv && params.bv.length > 0) BV_code.value = params.bv
+        BV_P.value = (params.p > 1) ? params.p.toString() : ''
+        BV_time.value = (params.start_time > 0) ? formatVideoTime(params.start_time) : ''
+    }).catch((reason) => {
+        showToast({
+            icon: 'close',
+            type: 'fail',
+            zIndex: '3002',
+            message: reason,
+            closeOnClick: true,
+            closeOnClickOverlay: true
+        })
+    }).finally(() => BV_parsing.value = false)
+}
+
 const resetDialog = () => {
     title.value = ''
     video_type.value = 0
@@ -183,6 +232,8 @@ const resetDialog = () => {
     BV_code.value = ''
     BV_P.value = ''
     BV_time.value = ''
+    BV_shared.value = ''
+    BV_parsing.value = false
     upload_files.value = []
 }
 
