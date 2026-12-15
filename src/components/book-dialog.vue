@@ -10,6 +10,7 @@
             @confirm="handleBook"
             @cancel="resetDialog"
         >
+            <div class="form-scroll-wrapper">
             <!-- 通用表单 -->
             <van-field
                 class="book-dialog-field"
@@ -95,6 +96,7 @@
                     <div class="preview-cover van-ellipsis">{{ file.name }}</div>
                 </template>
             </van-uploader>
+            </div>
         </van-dialog>
         <van-popup v-model:show="type_shown" round position="bottom">
             <van-cascader
@@ -430,7 +432,7 @@ onMounted(() => {
 
 </script>
 
-<style>
+<style scoped>
 
 .book-dialog-container {
     display: flex;
@@ -475,6 +477,20 @@ onMounted(() => {
 
 .loading-text {
     color: #505050;
+}
+
+.book-dialog-upload {
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.form-scroll-wrapper {
+    max-height: 60vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    touch-action: pan-y;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch; 
 }
 
 </style>
