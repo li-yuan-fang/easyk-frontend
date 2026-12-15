@@ -17,6 +17,7 @@
                 v-model="title"
                 label="歌名"
                 placeholder="请输入歌名"
+                clearable
             />
             <van-field
                 class="book-dialog-field"
@@ -68,6 +69,7 @@
             >
                 <template #button>
                     <van-button
+                        v-if="BV_shared.length > 0"
                         size="small"
                         type="primary"
                         @click="handleBiliParse"
