@@ -10,6 +10,7 @@
             @confirm="handleBook"
             @cancel="resetDialog"
         >
+            <!-- 通用表单 -->
             <van-field
                 class="book-dialog-field"
                 v-model="title"
@@ -25,6 +26,8 @@
                 placeholder="请选择点歌方式"
                 @click="type_shown = true"
             />
+
+            <!-- 填写BV号 -->
             <van-field
                 class="book-dialog-field"
                 v-if="video_type == 1"
@@ -43,6 +46,16 @@
                 label="分P"
                 placeholder="请输入P数(选填)"
             />
+            <van-field
+                class="book-dialog-field"
+                v-if="video_type == 1"
+                v-model="BV_time"
+                center
+                label="开始时间"
+                placeholder="秒数/HH:mm:ss(选填)"
+            />
+
+            <!-- 上传视频 -->
             <van-uploader
                 class="book-dialog-upload"
                 v-if="video_type == 0"
@@ -94,6 +107,7 @@ import { showToast } from 'vant';
 import { renderPreview } from '../common/video_preview';
 import { book } from '../common/easyk_api';
 import { uploadVideo } from '../common/uploader';
+import { decodeTime } from '@/common/time_format';
 
 const empty_regex = new RegExp(/^\s*$/)
 const num_regex = new RegExp(/^\d+$/)
@@ -136,6 +150,7 @@ const title = ref<string>('')
 
 const BV_code = ref<string>('')
 const BV_P = ref<string>('')
+const BV_time = ref<string>('')
 
 /**
  * 
@@ -167,6 +182,7 @@ const resetDialog = () => {
     preview_snapshot.value = ''
     BV_code.value = ''
     BV_P.value = ''
+    BV_time.value = ''
     upload_files.value = []
 }
 
@@ -279,7 +295,26 @@ const handleBook = () => {
                 return
             }
 
-            let commit_bv = BV_code.value
+            let params : Array<string> = []
+
+            if (BV_time.value.length > 0) {
+                try {
+                    let time = decodeTime(BV_time.value)
+                    params.push(`t=${time}`)
+                } catch {
+                    showToast({
+                        icon: 'close',
+                        type: 'fail',
+                        zIndex: '3002',
+                        message: '开始时间无效',
+                        closeOnClick: true,
+                        closeOnClickOverlay: true
+                    })
+
+                    emit('loading', false)
+                    return
+                }
+            }
 
             if (BV_P.value.length > 0 && !BV_P.value.match(empty_regex)) {
                 const invalidP = () => {
@@ -302,12 +337,15 @@ const handleBook = () => {
                         return
                     }
 
-                    commit_bv += `?p=${p}`
+                    params.push(`p=${p}`)
                 } else {
                     invalidP()
                     return
                 }
             }
+
+            let commit_bv = BV_code.value
+            if (params.length > 0) commit_bv += `?${params.join('&')}`
 
             commitBook(commit_bv)
             break
